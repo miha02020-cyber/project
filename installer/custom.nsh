@@ -1,27 +1,36 @@
-; YALYNKA BROWSER - custom NSIS pages and shortcut choices.
-; The installer uses the electron-builder NSIS framework and branded custom pages.
 
+; ==========================================
+; YALYNKA BROWSER - CUSTOM INSTALLER
+; ==========================================
+
+!include "MUI2.nsh"
 !include "nsDialogs.nsh"
 !include "LogicLib.nsh"
-!include "FileFunc.nsh"
-!include "WinVer.nsh"
 
 Var YalynkaDesktopCheck
 Var YalynkaStartMenuCheck
 Var YalynkaTaskbarCheck
+
 Var YalynkaDesktopValue
 Var YalynkaStartMenuValue
 Var YalynkaTaskbarValue
+
 Var YalynkaOptionsDialog
 Var YalynkaOptionsLabel
 
-; Show a dedicated YALYNKA options page after the install directory page.
+; ------------------------------------------
+; CUSTOM INSTALLER PAGE
+; ------------------------------------------
+
 Page custom YalynkaOptionsPage YalynkaOptionsLeave
 
 Function YalynkaOptionsPage
+
   !insertmacro MUI_HEADER_TEXT "Налаштування встановлення" "Обери, де створити ярлики Ялинки."
+
   nsDialogs::Create 1018
   Pop $YalynkaOptionsDialog
+
   ${If} $YalynkaOptionsDialog == error
     Abort
   ${EndIf}
@@ -33,7 +42,7 @@ Function YalynkaOptionsPage
   Pop $YalynkaDesktopCheck
   ${NSD_SetState} $YalynkaDesktopCheck ${BST_CHECKED}
 
-  ${NSD_CreateCheckbox} 0 72u 100% 18u "Додати Ялинку до меню «Пуск»"
+  ${NSD_CreateCheckbox} 0 72u 100% 18u "Додати Ялинку до меню Пуск"
   Pop $YalynkaStartMenuCheck
   ${NSD_SetState} $YalynkaStartMenuCheck ${BST_CHECKED}
 
@@ -41,41 +50,59 @@ Function YalynkaOptionsPage
   Pop $YalynkaTaskbarCheck
   ${NSD_SetState} $YalynkaTaskbarCheck ${BST_UNCHECKED}
 
-  ${NSD_CreateLabel} 0 142u 100% 38u "Примітка: Windows може вимагати окремого підтвердження для закріплення програми на панелі завдань. Інсталятор створить ярлик, якщо цей пункт вибрано."
+  ${NSD_CreateLabel} 0 142u 100% 38u "Примітка: Windows може вимагати окремого підтвердження для закріплення програми на панелі завдань."
   Pop $YalynkaOptionsLabel
 
   nsDialogs::Show
+
 FunctionEnd
 
 Function YalynkaOptionsLeave
+
   ${NSD_GetState} $YalynkaDesktopCheck $YalynkaDesktopValue
   ${NSD_GetState} $YalynkaStartMenuCheck $YalynkaStartMenuValue
   ${NSD_GetState} $YalynkaTaskbarCheck $YalynkaTaskbarValue
+
 FunctionEnd
 
-; electron-builder calls customInstall from its generated installer.
+; ------------------------------------------
+; INSTALLATION
+; ------------------------------------------
+
 !macro customInstall
+
   ; Desktop shortcut
   ${If} $YalynkaDesktopValue == ${BST_CHECKED}
-    CreateShortCut "$DESKTOP\YALYNKA BROWSER.lnk" "$INSTDIR\YALYNKA BROWSER.exe" "" "$INSTDIR\YALYNKA BROWSER.exe" 0
+    CreateShortCut "$DESKTOP\YALYNKA BROWSER.lnk" "$INSTDIR\YALYNKA BROWSER.exe"
   ${EndIf}
 
   ; Start Menu shortcut
   ${If} $YalynkaStartMenuValue == ${BST_CHECKED}
     CreateDirectory "$SMPROGRAMS\YALYNKA BROWSER"
-    CreateShortCut "$SMPROGRAMS\YALYNKA BROWSER\YALYNKA BROWSER.lnk" "$INSTDIR\YALYNKA BROWSER.exe" "" "$INSTDIR\YALYNKA BROWSER.exe" 0
+
+    CreateShortCut "$SMPROGRAMS\YALYNKA BROWSER\YALYNKA BROWSER.lnk" "$INSTDIR\YALYNKA BROWSER.exe"
+
     CreateShortCut "$SMPROGRAMS\YALYNKA BROWSER\Видалити YALYNKA BROWSER.lnk" "$INSTDIR\Uninstall YALYNKA BROWSER.exe"
   ${EndIf}
 
-  ; Windows does not provide a stable, supported installer API for silently
-  ; pinning an app to the taskbar. Create a clearly named shortcut instead.
+  ; Taskbar shortcut
+  ; Windows may require manual pin confirmation.
   ${If} $YalynkaTaskbarValue == ${BST_CHECKED}
-    CreateShortCut "$APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\YALYNKA BROWSER.lnk" "$INSTDIR\YALYNKA BROWSER.exe" "" "$INSTDIR\YALYNKA BROWSER.exe" 0
+    CreateShortCut "$APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\YALYNKA BROWSER.lnk" "$INSTDIR\YALYNKA BROWSER.exe"
   ${EndIf}
+
 !macroend
 
+; ------------------------------------------
+; UNINSTALLATION
+; ------------------------------------------
+
 !macro customUnInstall
+
   Delete "$DESKTOP\YALYNKA BROWSER.lnk"
+
   Delete "$APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\YALYNKA BROWSER.lnk"
+
   RMDir /r "$SMPROGRAMS\YALYNKA BROWSER"
+
 !macroend
