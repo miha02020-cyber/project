@@ -1,0 +1,11 @@
+YALYNKA BROWSER — ЯК ОТРИМАТИ SETUP.EXE
+
+1. Створи порожній репозиторій на https://github.com/new
+2. Завантаж УСІ файли та теки з цього проєкту в репозиторій. ВАЖЛИВО: не пропусти приховану теку .github/workflows.
+3. Відкрий Actions → Build YALYNKA BROWSER for Windows.
+4. Натисни Run workflow (якщо збірка не стартувала автоматично).
+5. Дочекайся зеленого статусу Success.
+6. Унизу сторінки збірки в Artifacts завантаж YALYNKA-BROWSER-SETUP.
+7. Розпакуй завантажений артефакт — там буде YALYNKA-BROWSER-Setup-0.1.0.exe.
+
+Цей проєкт ще є прототипом браузера. Інсталятор збирається на Windows runner GitHub Actions; у цьому середовищі сам Windows EXE не запускався й не тестувався.

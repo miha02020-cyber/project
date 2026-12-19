@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data:; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self';">
+  <title>YALYNKA BROWSER</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="logo">Y</div><span>YALYNKA</span><small>BROWSER</small></div>
+      <div class="window-actions"><span class="status-dot"></span><span>GAMING MODE READY</span></div>
+    </header>
+
+    <nav class="tabs-row">
+      <div id="tabs" class="tabs"></div>
+      <button id="newTab" class="tab-add" title="Нова вкладка">＋</button>
+    </nav>
+
+    <section class="toolbar">
+      <div class="nav-buttons">
+        <button id="back" title="Назад">←</button><button id="forward" title="Вперед">→</button><button id="reload" title="Оновити">↻</button>
+      </div>
+      <form id="addressForm" class="address-wrap">
+        <span class="secure-mark">◆</span>
+        <input id="address" autocomplete="off" spellcheck="false" placeholder="Введи адресу або пошуковий запит">
+        <button type="submit" class="go-btn">Перейти</button>
+      </form>
+      <button id="bookmarkCurrent" title="Додати закладку">☆</button>
+      <button id="home" title="Домашня сторінка">⌂</button>
+      <button id="settingsBtn" title="Налаштування">⚙</button>
+    </section>
+
+    <div class="body-row">
+      <aside class="sidebar">
+        <button class="side active" data-page="home" title="Головна">⌂</button>
+        <button class="side" data-page="bookmarks" title="Закладки">☆</button>
+        <button class="side" data-page="history" title="Історія">◷</button>
+        <button class="side" data-page="downloads" title="Завантаження">⇩</button>
+        <div class="side-spacer"></div>
+        <button id="gamingToggle" class="side game" title="Геймерський режим">♜</button>
+        <button class="side" data-page="settings" title="Налаштування">⚙</button>
+      </aside>
+
+      <main class="content">
+        <section id="homePage" class="home-page">
+          <div class="hero">
+            <div class="hero-kicker"><span class="pulse"></span> YOUR SPACE. YOUR RULES.</div>
+            <h1>Привіт, <em>геймере.</em></h1>
+            <p>Твій інтернет. Твій стиль. Твоя Ялинка.</p>
+            <form id="heroSearch" class="hero-search"><span>⌕</span><input id="heroInput" placeholder="Що шукаємо сьогодні?"><button>Знайти ↗</button></form>
+            <div class="quick-links" id="quickLinks">
+              <button data-url="https://www.youtube.com"><b class="ql youtube">▶</b>YouTube</button>
+              <button data-url="https://discord.com/app"><b class="ql discord">◉</b>Discord</button>
+              <button data-url="https://store.steampowered.com"><b class="ql steam">S</b>Steam</button>
+              <button data-url="https://www.twitch.tv"><b class="ql twitch">▣</b>Twitch</button>
+            </div>
+          </div>
+          <div class="dashboard">
+            <div class="section-heading"><div><small>CONTROL CENTER</small><h2>Твій простір</h2></div><span class="live-label">● LIVE UI</span></div>
+            <div class="widget-grid">
+              <article class="widget clock-widget"><small>ЛОКАЛЬНИЙ ЧАС</small><div id="clock" class="clock">--:--</div><div id="dateLine" class="muted"></div></article>
+              <article class="widget search-widget"><small>ПОШУКОВА СИСТЕМА</small><select id="engine"><option value="google">Google</option><option value="duck">DuckDuckGo</option><option value="bing">Bing</option><option value="yandex">Яндекс</option><option value="brave">Brave Search</option><option value="yahoo">Yahoo</option></select><p class="muted">Вибір зберігається на цьому комп'ютері.</p></article>
+              <article class="widget gaming-widget"><small>GAMING CONTROL</small><div class="gaming-line"><b id="gamingState">ВИМКНЕНО</b><label class="switch"><input id="gamingSwitch" type="checkbox"><span></span></label></div><p class="muted">Менше фонових ефектів у режимі гри.</p></article>
+            </div>
+          </div>
+          <div class="wallpaper-picker"><div><small>PERSONALIZATION</small><h2>Зміни атмосферу</h2></div><div id="wallpapers" class="wallpapers"></div></div>
+        </section>
+
+        <section id="browserPage" class="browser-page hidden">
+          <webview id="webview" partition="persist:yalynka" src="about:blank" allowpopups></webview>
+          <div id="webviewError" class="webview-error hidden">Не вдалося відкрити сторінку. Перевір адресу або підключення до інтернету.</div>
+        </section>
+
+        <section id="utilityPage" class="utility-page hidden">
+          <div class="utility-head"><small>YALYNKA / LIBRARY</small><h1 id="utilityTitle">Закладки</h1><p id="utilitySub">Твої збережені сторінки</p></div>
+          <div id="utilityList" class="utility-list"></div>
+        </section>
+      </main>
+    </div>
+    <footer class="statusbar"><span><i></i> YALYNKA CORE</span><span id="statusText">Готово до роботи</span><span id="versionText">v0.1.0</span></footer>
+  </div>
+
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-card">
+      <button id="closeSettings" class="modal-close">×</button><small>YALYNKA CONTROL PANEL</small><h2>Налаштування</h2>
+      <label class="setting-row">Пошуковик за замовчуванням<select id="engineSettings"><option value="google">Google</option><option value="duck">DuckDuckGo</option><option value="bing">Bing</option><option value="yandex">Яндекс</option><option value="brave">Brave Search</option><option value="yahoo">Yahoo</option></select></label>
+      <label class="setting-row">Зменшити анімації в геймерському режимі<input id="reducedMotion" type="checkbox" checked></label>
+      <p class="muted">Приватність: історія та закладки зберігаються локально у профілі браузера. Сайти, які відкриваєш, можуть мати власні правила приватності.</p>
+      <button id="clearHistory" class="danger-btn">Очистити локальну історію</button>
+    </div>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>
